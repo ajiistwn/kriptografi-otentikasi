@@ -1,0 +1,33 @@
+steps:
+  # Build Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'asia-southeast1-docker.pkg.dev/$PROJECT_ID/kata-web-admin/api:latest'
+      - '-t'
+      - 'asia-southeast1-docker.pkg.dev/$PROJECT_ID/kata-web-admin/api:$COMMIT_SHA'
+      - '.'
+
+  # Push to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'asia-southeast1-docker.pkg.dev/$PROJECT_ID/kata-web-admin/api:latest'
+
+  # Deploy to Compute Engine
+  - name: 'gcr.io/cloud-builders/gce-deploy'
+    args:
+      - run
+      - --filename=.
+      - --image=asia-southeast1-docker.pkg.dev/$PROJECT_ID/kata-web-admin/api:latest
+      - --location=asia-southeast1-b
+      - --instance=kata-api
+
+images:
+  - 'asia-southeast1-docker.pkg.dev/$PROJECT_ID/kata-web-admin/api:latest'
+  - 'asia-southeast1-docker.pkg.dev/$PROJECT_ID/kata-web-admin/api:$COMMIT_SHA'
+
+options:
+  machineType: 'N1_HIGHCPU_8'
+  logging: CLOUD_LOGGING_ONLY

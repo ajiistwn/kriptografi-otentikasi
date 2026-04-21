@@ -1,0 +1,971 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Backend kawasankita.com - Admin API",
+    "version": "0.0.1",
+    "description": "API untuk admin kawasankita.com"
+  },
+  "servers": [
+    {
+      "url": "{servers}/api/admin",
+      "variables": {
+        "servers": {
+          "enum": [
+            "https://{env}services.kawasankita.com",
+            "http://localhost:{port}",
+            "http://127.0.0.1:{port}"
+          ],
+          "default": "https://{env}services.kawasankita.com/api/admin",
+          "description": "Server API"
+        },
+        "env": {
+          "enum": [
+            "",
+            "dev."
+          ],
+          "default": "",
+          "description": "Environment server"
+        },
+        "port": {
+          "enum": [
+            "8080",
+            "8000",
+            "3000"
+          ],
+          "default": "8080",
+          "description": "Port server lokal"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Admin Auth",
+      "description": "Endpoint auth admin"
+    },
+    {
+      "name": "Admin Lingkungan",
+      "description": "Endpoint lingkungan admin"
+    },
+    {
+      "name": "Admin Paket",
+      "description": "Endpoint paket admin"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Admin Auth"
+        ],
+        "summary": "Register admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "password",
+                  "nama"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mengirim Kode OTP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tmp_token": {
+                      "type": "string"
+                    },
+                    "otp_token": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register/verify-otp": {
+      "post": {
+        "tags": [
+          "Admin Auth"
+        ],
+        "summary": "Verifikasi OTP register admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tmp_token": {
+                    "type": "string"
+                  },
+                  "otp_token": {
+                    "type": "string"
+                  },
+                  "otp": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "tmp_token",
+                  "otp_token",
+                  "otp"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OTP register admin berhasil diverifikasi, admin terdaftar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register/request-otp": {
+      "post": {
+        "tags": [
+          "Admin Auth"
+        ],
+        "summary": "Request OTP register admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tmp_token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tmp_token"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OTP register admin berhasil dikirim ulang",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tmp_token": {
+                      "type": "string"
+                    },
+                    "otp_token": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Admin Auth"
+        ],
+        "summary": "Login admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mengirim Kode OTP login admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tmp_token": {
+                      "type": "string"
+                    },
+                    "otp_token": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login/verify-otp": {
+      "post": {
+        "tags": [
+          "Admin Auth"
+        ],
+        "summary": "Verifikasi OTP login admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tmp_token": {
+                    "type": "string"
+                  },
+                  "otp_token": {
+                    "type": "string"
+                  },
+                  "otp": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "tmp_token",
+                  "otp_token",
+                  "otp"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OTP register admin berhasil diverifikasi, admin terdaftar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "access_token": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "refresh_token": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login/request-otp": {
+      "post": {
+        "tags": [
+          "Admin Auth"
+        ],
+        "summary": "Request OTP login admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tmp_token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tmp_token"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OTP login admin berhasil dikirim ulang",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tmp_token": {
+                      "type": "string"
+                    },
+                    "otp_token": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/check-login": {
+      "get": {
+        "tags": [
+          "Admin Auth"
+        ],
+        "summary": "Cek status login admin",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "RefreshTokenCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "IsValid": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/refresh-token": {
+      "post": {
+        "tags": [
+          "Admin Auth"
+        ],
+        "summary": "Refresh token admin",
+        "security": [
+          {
+            "RefreshTokenCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "access_token": {
+                    "type": "string"
+                  },
+                  "refresh_token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "access_token"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Refresh token admin success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "access_token": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "refresh_token": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/profil": {
+      "get": {
+        "tags": [
+          "Admin Auth"
+        ],
+        "summary": "Profil admin",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "RefreshTokenCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profil admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nama": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "telepon": {
+                      "type": "string"
+                    },
+                    "foto": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin Auth"
+        ],
+        "summary": "Update Profil admin",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama": {
+                    "type": "string"
+                  },
+                  "telepon": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update Profil admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nama": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "telepon": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/update-password": {
+      "put": {
+        "tags": [
+          "Admin Auth"
+        ],
+        "summary": "Update password admin",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "RefreshTokenCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "old_password": {
+                    "type": "string"
+                  },
+                  "new_password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "old_password",
+                  "new_password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update password admin success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lingkungan": {
+      "get": {
+        "tags": [
+          "Admin Lingkungan"
+        ],
+        "summary": "List lingkungan admin",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "RefreshTokenCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List lingkungan admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "nama": {
+                        "type": "string"
+                      },
+                      "deskripsi": {
+                        "type": "string"
+                      },
+                      "admin_id": {
+                        "type": "string"
+                      },
+                      "paket_id": {
+                        "type": "string"
+                      },
+                      "status_aktif": {
+                        "type": "boolean"
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "admin": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nama": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "telepon": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      },
+                      "paket": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nama": {
+                            "type": "string"
+                          },
+                          "kategori": {
+                            "type": "string"
+                          },
+                          "deskripsi": {
+                            "type": "string"
+                          },
+                          "harga": {
+                            "type": "number"
+                          },
+                          "durasi": {
+                            "type": "number"
+                          },
+                          "is_active": {
+                            "type": "boolean"
+                          },
+                          "fitur": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lingkungan/{id}": {
+      "get": {
+        "tags": [
+          "Admin Lingkungan"
+        ],
+        "summary": "Detail lingkungan admin berdasarkan ID",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "RefreshTokenCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID lingkungan",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail lingkungan admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "nama": {
+                      "type": "string"
+                    },
+                    "deskripsi": {
+                      "type": "string"
+                    },
+                    "admin_id": {
+                      "type": "string"
+                    },
+                    "paket_id": {
+                      "type": "string"
+                    },
+                    "status_aktif": {
+                      "type": "boolean"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "admin": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "nama": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "telepon": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    },
+                    "paket": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "nama": {
+                          "type": "string"
+                        },
+                        "kategori": {
+                          "type": "string"
+                        },
+                        "deskripsi": {
+                          "type": "string"
+                        },
+                        "harga": {
+                          "type": "number"
+                        },
+                        "durasi": {
+                          "type": "number"
+                        },
+                        "is_active": {
+                          "type": "boolean"
+                        },
+                        "fitur": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/paket": {
+      "get": {
+        "tags": [
+          "Admin Paket"
+        ],
+        "summary": "List lingkungan admin",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "RefreshTokenCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List paket admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "nama": {
+                        "type": "string"
+                      },
+                      "kategori": {
+                        "type": "string"
+                      },
+                      "deskripsi": {
+                        "type": "string"
+                      },
+                      "harga": {
+                        "type": "number"
+                      },
+                      "durasi": {
+                        "type": "number"
+                      },
+                      "is_active": {
+                        "type": "boolean"
+                      },
+                      "status_aktif": {
+                        "type": "boolean"
+                      },
+                      "fitur": {
+                        "type": "object",
+                        "properties": {
+                          "max_warga": {
+                            "type": "number"
+                          },
+                            "kolaborasi":  {
+                            "type": "number"
+                          },
+                            "max_berita_mingguan":   {
+                            "type": "number"
+                          },
+                            "upload_gambar_berita": {
+                            "type": "boolean"
+                          }
+                        } 
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                      
+                      
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+   "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "RefreshTokenCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "refresh_token"
+      }
+    }
+  }
+}

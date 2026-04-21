@@ -1,0 +1,321 @@
+definitions:
+  request.RequestOTPRequest:
+    properties:
+      tmp_token:
+        type: string
+    required:
+    - tmp_token
+    type: object
+  request.UserLoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  request.UserRegisterRequest:
+    properties:
+      email:
+        type: string
+      nama:
+        type: string
+      password:
+        minLength: 6
+        type: string
+    required:
+    - email
+    - nama
+    - password
+    type: object
+  request.VerifyOTPRequest:
+    properties:
+      otp:
+        type: string
+      otp_token:
+        type: string
+      tmp_token:
+        type: string
+    required:
+    - otp
+    - otp_token
+    - tmp_token
+    type: object
+  response.MessageResponse:
+    properties:
+      message:
+        type: string
+    type: object
+  response.OtpResponse:
+    properties:
+      otp_token:
+        type: string
+      tmp_token:
+        type: string
+    type: object
+  response.SuccessVerifyOTPLoginResponse:
+    properties:
+      access_token:
+        type: string
+      created_at:
+        type: string
+      expires_at:
+        type: string
+      refresh_token:
+        type: string
+    type: object
+  response.UserResponse:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      foto:
+        type: string
+      id:
+        type: string
+      nama:
+        type: string
+      telepon:
+        type: string
+      updated_at:
+        type: string
+    type: object
+host: '{servers}/api'
+info:
+  contact:
+    email: ajiisetiawan09@gmail.com
+    name: Support Team
+    url: http://ajiistwn.github.io
+  description: API untuk testing kriptografi otentikasi matakuliah kriptografi.
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://ajiistwn.github.io
+  title: Kriptografi Otentikasi API
+  version: 0.0.1
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticates user and sends OTP for verification
+      parameters:
+      - description: User login request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UserLoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Mengirim Kode OTP login user
+          schema:
+            $ref: '#/definitions/response.OtpResponse'
+        "400":
+          description: Invalid credentials or request
+        "500":
+          description: Internal server error
+      summary: Login user
+      tags:
+      - User Auth
+  /auth/login/otp/resend:
+    post:
+      consumes:
+      - application/json
+      description: Requests a new OTP to be sent for user login
+      parameters:
+      - description: Request OTP request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.RequestOTPRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OTP login user berhasil dikirim ulang
+          schema:
+            $ref: '#/definitions/response.OtpResponse'
+        "400":
+          description: Invalid request
+        "500":
+          description: Internal server error
+      summary: Request OTP login user
+      tags:
+      - User Auth
+  /auth/login/otp/verify:
+    post:
+      consumes:
+      - application/json
+      description: Verifies the OTP code sent during user login
+      parameters:
+      - description: OTP verification request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.VerifyOTPRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OTP register user berhasil diverifikasi, user terdaftar
+          schema:
+            $ref: '#/definitions/response.SuccessVerifyOTPLoginResponse'
+        "400":
+          description: Invalid OTP or request
+        "500":
+          description: Internal server error
+      summary: Verifikasi OTP login user
+      tags:
+      - User Auth
+  /auth/logout:
+    post:
+      description: Logs out the currently logged in user, invalidating the refresh
+        token
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Logout successful
+          schema:
+            $ref: '#/definitions/response.MessageResponse'
+        "400":
+          description: Bad request or invalid token
+        "500":
+          description: Internal server error
+      security:
+      - BearerAuth: []
+      - RefreshTokenCookie: []
+      summary: Logout user
+      tags:
+      - User Auth
+  /auth/refresh-token:
+    post:
+      consumes:
+      - application/json
+      description: Refreshes the user access token using refresh token
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Refresh token user success
+          schema:
+            $ref: '#/definitions/response.SuccessVerifyOTPLoginResponse'
+        "400":
+          description: Invalid refresh token or request
+        "500":
+          description: Internal server error
+      summary: Refresh token user
+      tags:
+      - User Auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Registers a new user and sends OTP for verification
+      parameters:
+      - description: User registration request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UserRegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Mengirim Kode OTP
+          schema:
+            $ref: '#/definitions/response.OtpResponse'
+        "400":
+          description: Invalid request
+        "500":
+          description: Internal server error
+      summary: Register user
+      tags:
+      - User Auth
+  /auth/register/otp/resend:
+    post:
+      consumes:
+      - application/json
+      description: Requests a new OTP to be sent for user registration
+      parameters:
+      - description: Request OTP request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.RequestOTPRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OTP register user berhasil dikirim ulang
+          schema:
+            $ref: '#/definitions/response.OtpResponse'
+        "400":
+          description: Invalid request
+        "500":
+          description: Internal server error
+      summary: Request OTP register user
+      tags:
+      - User Auth
+  /auth/register/otp/verify:
+    post:
+      consumes:
+      - application/json
+      description: Verifies the OTP code sent during user registration
+      parameters:
+      - description: OTP verification request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.VerifyOTPRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OTP register user berhasil diverifikasi, user terdaftar
+          schema:
+            $ref: '#/definitions/response.SuccessVerifyOTPLoginResponse'
+        "400":
+          description: Invalid OTP or request
+        "500":
+          description: Invalid server error
+      summary: Verifikasi OTP register user
+      tags:
+      - User Auth
+  /user/profil:
+    get:
+      description: Retrieves the profile information of the logged in user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Profil user
+          schema:
+            $ref: '#/definitions/response.UserResponse'
+        "404":
+          description: Invalid request
+        "500":
+          description: Internal server error
+      security:
+      - BearerAuth: []
+      - RefreshTokenCookie: []
+      summary: Profil user
+      tags:
+      - User Profil
+schemes:
+- http
+swagger: "2.0"
+tags:
+- description: Endpoint auth untuk login, register, dan refresh token
+  name: Auth

@@ -1,0 +1,496 @@
+{
+    "schemes": [
+        "http"
+    ],
+    "swagger": "2.0",
+    "info": {
+        "description": "API untuk testing kriptografi otentikasi matakuliah kriptografi.",
+        "title": "Kriptografi Otentikasi API",
+        "termsOfService": "http://ajiistwn.github.io",
+        "contact": {
+            "name": "Support Team",
+            "url": "http://ajiistwn.github.io",
+            "email": "ajiisetiawan09@gmail.com"
+        },
+        "license": {
+            "name": "MIT",
+            "url": "https://opensource.org/licenses/MIT"
+        },
+        "version": "0.0.1"
+    },
+    "host": "{servers}/api",
+    "paths": {
+        "/auth/login": {
+            "post": {
+                "description": "Authenticates user and sends OTP for verification",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User Auth"
+                ],
+                "summary": "Login user",
+                "parameters": [
+                    {
+                        "description": "User login request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.UserLoginRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Mengirim Kode OTP login user",
+                        "schema": {
+                            "$ref": "#/definitions/response.OtpResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid credentials or request"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            }
+        },
+        "/auth/login/otp/resend": {
+            "post": {
+                "description": "Requests a new OTP to be sent for user login",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User Auth"
+                ],
+                "summary": "Request OTP login user",
+                "parameters": [
+                    {
+                        "description": "Request OTP request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.RequestOTPRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OTP login user berhasil dikirim ulang",
+                        "schema": {
+                            "$ref": "#/definitions/response.OtpResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            }
+        },
+        "/auth/login/otp/verify": {
+            "post": {
+                "description": "Verifies the OTP code sent during user login",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User Auth"
+                ],
+                "summary": "Verifikasi OTP login user",
+                "parameters": [
+                    {
+                        "description": "OTP verification request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.VerifyOTPRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OTP register user berhasil diverifikasi, user terdaftar",
+                        "schema": {
+                            "$ref": "#/definitions/response.SuccessVerifyOTPLoginResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid OTP or request"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            }
+        },
+        "/auth/logout": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    },
+                    {
+                        "RefreshTokenCookie": []
+                    }
+                ],
+                "description": "Logs out the currently logged in user, invalidating the refresh token",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User Auth"
+                ],
+                "summary": "Logout user",
+                "responses": {
+                    "200": {
+                        "description": "Logout successful",
+                        "schema": {
+                            "$ref": "#/definitions/response.MessageResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request or invalid token"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            }
+        },
+        "/auth/refresh-token": {
+            "post": {
+                "description": "Refreshes the user access token using refresh token",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User Auth"
+                ],
+                "summary": "Refresh token user",
+                "responses": {
+                    "200": {
+                        "description": "Refresh token user success",
+                        "schema": {
+                            "$ref": "#/definitions/response.SuccessVerifyOTPLoginResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid refresh token or request"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            }
+        },
+        "/auth/register": {
+            "post": {
+                "description": "Registers a new user and sends OTP for verification",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User Auth"
+                ],
+                "summary": "Register user",
+                "parameters": [
+                    {
+                        "description": "User registration request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.UserRegisterRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Mengirim Kode OTP",
+                        "schema": {
+                            "$ref": "#/definitions/response.OtpResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            }
+        },
+        "/auth/register/otp/resend": {
+            "post": {
+                "description": "Requests a new OTP to be sent for user registration",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User Auth"
+                ],
+                "summary": "Request OTP register user",
+                "parameters": [
+                    {
+                        "description": "Request OTP request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.RequestOTPRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OTP register user berhasil dikirim ulang",
+                        "schema": {
+                            "$ref": "#/definitions/response.OtpResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            }
+        },
+        "/auth/register/otp/verify": {
+            "post": {
+                "description": "Verifies the OTP code sent during user registration",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User Auth"
+                ],
+                "summary": "Verifikasi OTP register user",
+                "parameters": [
+                    {
+                        "description": "OTP verification request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.VerifyOTPRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OTP register user berhasil diverifikasi, user terdaftar",
+                        "schema": {
+                            "$ref": "#/definitions/response.SuccessVerifyOTPLoginResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid OTP or request"
+                    },
+                    "500": {
+                        "description": "Invalid server error"
+                    }
+                }
+            }
+        },
+        "/user/profil": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    },
+                    {
+                        "RefreshTokenCookie": []
+                    }
+                ],
+                "description": "Retrieves the profile information of the logged in user",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User Profil"
+                ],
+                "summary": "Profil user",
+                "responses": {
+                    "200": {
+                        "description": "Profil user",
+                        "schema": {
+                            "$ref": "#/definitions/response.UserResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Invalid request"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "request.RequestOTPRequest": {
+            "type": "object",
+            "required": [
+                "tmp_token"
+            ],
+            "properties": {
+                "tmp_token": {
+                    "type": "string"
+                }
+            }
+        },
+        "request.UserLoginRequest": {
+            "type": "object",
+            "required": [
+                "email",
+                "password"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                }
+            }
+        },
+        "request.UserRegisterRequest": {
+            "type": "object",
+            "required": [
+                "email",
+                "nama",
+                "password"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "nama": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string",
+                    "minLength": 6
+                }
+            }
+        },
+        "request.VerifyOTPRequest": {
+            "type": "object",
+            "required": [
+                "otp",
+                "otp_token",
+                "tmp_token"
+            ],
+            "properties": {
+                "otp": {
+                    "type": "string"
+                },
+                "otp_token": {
+                    "type": "string"
+                },
+                "tmp_token": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.MessageResponse": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.OtpResponse": {
+            "type": "object",
+            "properties": {
+                "otp_token": {
+                    "type": "string"
+                },
+                "tmp_token": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.SuccessVerifyOTPLoginResponse": {
+            "type": "object",
+            "properties": {
+                "access_token": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "expires_at": {
+                    "type": "string"
+                },
+                "refresh_token": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.UserResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "foto": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "nama": {
+                    "type": "string"
+                },
+                "telepon": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "description": "Endpoint auth untuk login, register, dan refresh token",
+            "name": "Auth"
+        }
+    ]
+}
